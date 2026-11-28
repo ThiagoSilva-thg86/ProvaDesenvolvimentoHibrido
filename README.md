@@ -22,7 +22,9 @@ Depois abra no navegador (tecla `w`), no emulador Android (tecla `a`) ou no Expo
 
 | Arquivo | O que estava errado | Como corrigi |
 |---|---|---|
-| | | |
+| `App.js` | Importava `./src/screens/ProdutoScreen`, arquivo inexistente (o arquivo real é `DetalheScreen.js`), impedindo o app de compilar/abrir. | Corrigi o import e o componente da rota `Detalhe` para `DetalheScreen` de `./src/screens/DetalheScreen`. |
+| `App.js` | A aplicação não estava envolvida por `<FavoritosProvider>`, fazendo `useFavoritos()` retornar `null` e quebrando a `ListaScreen` e os favoritos. | Importei `FavoritosProvider` de `./src/context/FavoritosContext` e envolvi `<NavigationContainer>` com ele. |
+| `src/screens/ListaScreen.js` | Navegava para `Detalhe` passando `{ id: item.id }`, mas `DetalheScreen` lia `{ produtoId }` de `route.params` (ficando `undefined`). Além disso, clicar em "Favoritar" podia propagar o clique para o card. | Alterei o parâmetro da navegação para `{ produtoId: item.id }` e adicionei `e?.stopPropagation?.()` no botão de favoritar. |
 
 ## Questao 2 - Avaliacoes no Firebase
 
