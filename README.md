@@ -34,4 +34,5 @@ Depois abra no navegador (tecla `w`), no emulador Android (tecla `a`) ou no Expo
 
 | Arquivo | Problema | Risco | Como corrigi |
 |---|---|---|---|
-| | | | |
+| `src/services/sessao.js` | O token de sessão era salvo em texto plano no `AsyncStorage` (que no navegador grava no `localStorage`, visível no DevTools). | Exposição de credenciais/token de sessão em texto plano: qualquer script malicioso (XSS), extensão do navegador ou acesso ao dispositivo pode ler o token e sequestrar a sessão do usuário. | Removi o uso de `AsyncStorage` e passei a usar `expo-secure-store` (armazenamento criptografado em Android/iOS) com fallback apenas em memória na web, impedindo que o token seja gravado no `localStorage`. |
+| `src/screens/DetalheScreen.js` | O `useEffect` iniciava um `setInterval` a cada abertura da tela sem chamar `clearInterval` na limpeza, acumulando múltiplos intervalos ativos em paralelo mesmo após sair da tela. | Vazamento de memória (memory leak), consumo excessivo de bateria/CPU/rede, atualização de estado em componente desmontado e multiplicação de requisições à API (podendo gerar lentidão ou bloqueio por rate limit). | Guardei o ID retornado por `setInterval`, adicionei controle `ativo` para evitar `setState` após desmontar e retornei uma função de cleanup no `useEffect` executando `clearInterval(intervalo)`. |
